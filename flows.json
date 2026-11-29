@@ -1,0 +1,218 @@
+[
+    {
+        "id": "tab_proyek_mini_10",
+        "type": "tab",
+        "label": "Proyek Mini 10 - 2410020121",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "mqtt_in_suhu_nim",
+        "type": "mqtt in",
+        "z": "tab_proyek_mini_10",
+        "name": "Suhu DHT22 (2410020121)",
+        "topic": "iot/2410020121/sensor/suhu",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "mqtt_broker_2410020121",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 190,
+        "y": 100,
+        "wires": [
+            [
+                "fn_parse_suhu_nim"
+            ]
+        ]
+    },
+    {
+        "id": "fn_parse_suhu_nim",
+        "type": "function",
+        "z": "tab_proyek_mini_10",
+        "name": "Parse Float",
+        "func": "const val = parseFloat(msg.payload);\nif (!isNaN(val)) {\n    msg.payload = val;\n    return msg;\n}\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 100,
+        "wires": [
+            [
+                "ui_gauge_suhu_nim"
+            ]
+        ]
+    },
+    {
+        "id": "ui_gauge_suhu_nim",
+        "type": "ui_gauge",
+        "z": "tab_proyek_mini_10",
+        "name": "Gauge Suhu",
+        "group": "grp_monitoring_nim",
+        "order": 1,
+        "width": "6",
+        "height": "4",
+        "gtype": "gage",
+        "title": "Suhu DHT22 (°C)",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 50,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 630,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "ui_switch_relay_nim",
+        "type": "ui_switch",
+        "z": "tab_proyek_mini_10",
+        "name": "Kontrol Relay",
+        "label": "Kontrol Relay (GPIO 26)",
+        "tooltip": "Klik untuk ON/OFF Relay",
+        "group": "grp_kontrol_nim",
+        "order": 1,
+        "width": "6",
+        "height": "2",
+        "passthru": false,
+        "decouple": "false",
+        "topic": "iot/2410020121/aktuator/relay",
+        "topicType": "str",
+        "style": "",
+        "onvalue": "ON",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "OFF",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "animate": false,
+        "className": "",
+        "x": 180,
+        "y": 200,
+        "wires": [
+            [
+                "mqtt_out_relay_nim"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_out_relay_nim",
+        "type": "mqtt out",
+        "z": "tab_proyek_mini_10",
+        "name": "Publish Relay",
+        "topic": "iot/2410020121/aktuator/relay",
+        "qos": "0",
+        "retain": "false",
+        "broker": "mqtt_broker_2410020121",
+        "x": 430,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "ui_slider_pwm_nim",
+        "type": "ui_slider",
+        "z": "tab_proyek_mini_10",
+        "name": "Slider PWM LED",
+        "label": "Kecerahan LED PWM (0-255)",
+        "tooltip": "Geser 0 sampai 255",
+        "group": "grp_kontrol_nim",
+        "order": 2,
+        "width": "6",
+        "height": "2",
+        "passthru": true,
+        "outs": "end",
+        "topic": "iot/2410020121/aktuator/pwm",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": 1,
+        "className": "",
+        "x": 180,
+        "y": 280,
+        "wires": [
+            [
+                "mqtt_out_pwm_nim"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_out_pwm_nim",
+        "type": "mqtt out",
+        "z": "tab_proyek_mini_10",
+        "name": "Publish PWM",
+        "topic": "iot/2410020121/aktuator/pwm",
+        "qos": "0",
+        "retain": "false",
+        "broker": "mqtt_broker_2410020121",
+        "x": 430,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "mqtt_broker_2410020121",
+        "type": "mqtt-broker",
+        "name": "Mosquitto Lokal",
+        "broker": "127.0.0.1",
+        "port": "1883",
+        "clientid": "NodeRED-2410020121",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true
+    },
+    {
+        "id": "grp_monitoring_nim",
+        "type": "ui_group",
+        "name": "Monitoring Sensor",
+        "tab": "tab_dashboard_nim",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "grp_kontrol_nim",
+        "type": "ui_group",
+        "name": "Kontrol Aktuator",
+        "tab": "tab_dashboard_nim",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "tab_dashboard_nim",
+        "type": "ui_tab",
+        "name": "Dashboard IoT - 2410020121",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "339b195757d266bf",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
